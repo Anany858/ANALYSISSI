@@ -1,86 +1,610 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        html {
-            background-color: rgb(230, 230, 230);
-        }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>InvenTrack</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .nav {
-            background-color: rgb(141, 141, 141);
-            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-            font-size: xx-large;
-            padding-left: 100px;
-            border-radius: 30px;
-            box-shadow: 0px 0px 10px 2px;
-            min-height: 70px;
-            align-items: center;
-            display: flex;
-            width: 1100px;
-            margin-left: 5%;
-        }
+  :root {
+    --bg: #f4f6fb;
+    --white: #fff;
+    --border: #e2e8f0;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --radius: 10px;
+  }
 
-        .button {
-            display: flex;
-            gap: 30px;
-            color: white;
-            margin-left: 1%;
-        }
+  body {
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+  }
 
-        .button button {
-            border-radius: 20px;
-            min-width: 80px;
-            min-height: 40px;
-        }
+  /* ── NAV ── */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-icon {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 7px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+  }
+  .tabs { display: flex; gap: 2px; }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab.active { background: #eff6ff; color: var(--blue); }
+  .tab:disabled { opacity: .35; cursor: default; }
 
-        #button1 {
-            margin-left: 400px;
-        }
-        .connectbox{
-            background-color: red;
-            border-radius: 20px;
-            margin: 20px 10%;
-            min-height: 200px;
-            padding: 100px;
-        }
-    </style>
+  /* ── LAYOUT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+  }
+
+  /* ── FORM ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+    background: var(--white);
+    color: var(--ink);
+  }
+  input:focus, select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #dbeafe;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn-blue  { background: var(--blue);  color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-ghost { background: var(--bg); border: 1px solid var(--border); color: var(--ink); }
+  .btn-row   { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* ── ALERTS ── */
+  .alert {
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+  .alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .alert-error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .alert-warn    { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+  /* ── DROPZONE ── */
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .dropzone:hover, .dropzone.over {
+    border-color: var(--blue);
+    background: #eff6ff;
+  }
+  .dropzone .icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .dropzone .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+  /* ── TABLE ── */
+  .tbl-wrap {
+    overflow-x: auto;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: var(--bg);
+    padding: 9px 11px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 8px 11px;
+    border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .null { color: #fca5a5; font-style: italic; }
+  .badge { padding: 2px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-g { background: #ecfdf5; color: var(--green); }
+  .badge-r { background: #fef2f2; color: var(--red); }
+
+  /* ── STATS STRIP ── */
+  .stats { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .stat {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-width: 100px;
+  }
+  .stat-val { font-size: 1.4rem; font-weight: 700; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── LOG ── */
+  .log { list-style: none; }
+  .log li {
+    padding: 6px 10px;
+    background: var(--bg);
+    border-radius: 5px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .log li::before { content: '✓ '; color: var(--green); font-weight: 700; }
+
+  /* ── SQL EDITOR ── */
+  textarea.sql {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    background: #0f172a;
+    color: #e2e8f0;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+  textarea.sql:focus { border-color: var(--blue); }
+
+  /* ── CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    padding: 4px 11px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #eff6ff;
+    color: var(--blue);
+    border: 1px solid #bfdbfe;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover { background: var(--blue); color: #fff; }
+
+  /* ── KPI STRIP ── */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .kpi-val { font-size: 1.5rem; font-weight: 800; }
+  .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+
+  /* ── CHARTS ── */
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .chart-card h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+  }
+  canvas { max-height: 240px; }
+
+  @media (max-width: 600px) {
+    .charts, .grid-2 { grid-template-columns: 1fr; }
+    .tabs { display: none; }
+  }
+</style>
 </head>
-
 <body>
-    hellow world
-    <nav>
-        <div class="nav">
-            PROJECTT
-            <div class="button" id="button1"><button>CONNECT</button></div>
-            <div class="button" id="button2"><button>CLEAN</button></div>
-            <div class="button" id="button3"><button>UPLOAD</button></div>
-            <div class="button" id="button4"><button>ANALYSE</button></div>
-            <div class="button" id="button5"><button>DASHBOARD</button></div>
-        </div>
 
-        <div class="connectbox">
-            <div style="font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;font-size: large;"><b> CONNECT TO YOUR POSTGRE</b></div>
-            Enter your postgre credentials to connect 
-            
-            <div class="username">USERNAME: <input type="text"></div>
-             <div class="host">HOST:<input type="text" name="hostname" id=""></div>
-            <div class="pass">
-                PASSWORD:
-                <input type="password" name="" id="">
-            </div>
-            <div class="port">PORT: <input type="number" name="" id=""></div>
-            <button class="cntbtn">CONNECT</button>
-        </div>
+<nav>
+  <div class="logo">
+    <div class="logo-icon">📦</div>
+    InvenTrack
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="t0" onclick="go(0)">① Connect</button>
+    <button class="tab" id="t1" onclick="go(1)" disabled>② Upload</button>
+    <button class="tab" id="t2" onclick="go(2)" disabled>③ Clean</button>
+    <button class="tab" id="t3" onclick="go(3)" disabled>④ Load DB</button>
+    <button class="tab" id="t4" onclick="go(4)" disabled>⑤ Query</button>
+  </div>
+</nav>
 
-    </nav>
+<main>
 
-</body>
+  <!-- ① CONNECT -->
+  <div class="page active" id="p0">
+    <h2>Connect to PostgreSQL</h2>
+    <p class="sub">Enter your database credentials to get started.</p>
+    <div class="card" style="max-width:460px">
+      <div class="grid-2">
+        <div><label>Host</label><input id="pg-host" value="localhost"/></div>
+        <div><label>Port</label><input id="pg-port" value="5432"/></div>
+        <div><label>Database</label><input id="pg-db" placeholder="inventory_db"/></div>
+        <div><label>Username</label><input id="pg-user" placeholder="postgres"/></div>
+      </div>
+      <div style="margin-top:12px">
+        <label>Password</label>
+        <input id="pg-pass" type="password"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="connect()">🔌 Connect</button>
+      </div>
+      <div id="conn-msg" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ② UPLOAD -->
+  <div class="page" id="p1">
+    <h2>Upload Inventory File</h2>
+    <p class="sub">Supports .xlsx, .xls and .csv files.</p>
+    <div class="card">
+      <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()">
+        <div class="icon">📂</div>
+        <div><strong>Click to browse</strong> or drag &amp; drop your file here</div>
+        <div class="hint">.xlsx &nbsp;·&nbsp; .xls &nbsp;·&nbsp; .csv</div>
+        <input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden onchange="upload(event)"/>
+      </div>
+    </div>
+    <div id="upload-result" style="display:none">
+      <div id="upload-msg"></div>
+      <div class="stats" id="upload-stats"></div>
+      <div class="card">
+        <div class="card-title">Preview — first 10 rows</div>
+        <div class="tbl-wrap" id="upload-tbl"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="go(2)">Next: Clean →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ CLEAN -->
+  <div class="page" id="p2">
+    <h2>Clean Data</h2>
+    <p class="sub">Automated cleaning pipeline — runs in one click.</p>
+    <div class="card" style="max-width:400px">
+      <label>Null value strategy</label>
+      <select id="null-strat" style="margin-bottom:14px">
+        <option value="fill">Fill with median / "Unknown"</option>
+        <option value="drop">Drop rows with nulls</option>
+      </select>
+      <button class="btn btn-blue" onclick="clean()">🧹 Run Cleaning</button>
+    </div>
+    <div id="clean-result" style="display:none">
+      <div id="clean-msg"></div>
+      <div class="card">
+        <div class="card-title">Cleaning Log</div>
+        <ul class="log" id="clean-log"></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Cleaned Data Preview</div>
+        <div class="tbl-wrap" id="clean-tbl"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="go(3)">Next: Load DB →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ LOAD DB -->
+  <div class="page" id="p3">
+    <h2>Load into PostgreSQL</h2>
+    <p class="sub">Push the cleaned data into your database as a table.</p>
+    <div class="card" style="max-width:360px">
+      <label>Table name</label>
+      <input id="tbl-name" value="inventory" style="margin-bottom:14px"/>
+      <button class="btn btn-green" onclick="loadDB()">⚡ Load to PostgreSQL</button>
+    </div>
+    <div id="load-msg" style="margin-top:12px"></div>
+    <div id="load-next" style="display:none">
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="go(4)">Next: Query →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ QUERY -->
+  <div class="page" id="p4">
+    <h2>SQL Query</h2>
+    <p class="sub">Run any SELECT query directly against PostgreSQL.</p>
+    <div class="card">
+      <div class="card-title">Quick queries</div>
+      <div class="chips" id="chips"></div>
+      <textarea class="sql" id="sql" placeholder="SELECT * FROM inventory LIMIT 20"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="runQuery()">▶ Run Query</button>
+        <button class="btn btn-ghost" onclick="clearQuery()">✕ Clear</button>
+      </div>
+    </div>
+    <div id="query-result" style="display:none">
+      <div id="query-msg"></div>
+      <div class="tbl-wrap" id="query-tbl"></div>
+    </div>
+  </div>
+
+</main>
 
 <script>
+  const API = 'http://localhost:5050';
+  const charts = {};
+  let tableName = 'inventory';
+  let cleanedCols = [];
 
+  // ── Helpers (defined first so everything can use them) ──────────────────────
+  function get(id) { return document.getElementById(id).value; }
+
+  async function post(url, body) {
+    try {
+      const r = await fetch(API + url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return r.json();
+    } catch (e) {
+      return { error: e.message };
+    }
+  }
+
+  function showAlert(id, type, html) {
+    const classes = { info: 'alert-info', success: 'alert-success', error: 'alert-error', warn: 'alert-warn' };
+    document.getElementById(id).innerHTML = `<div class="alert ${classes[type]}">${html}</div>`;
+  }
+
+  function renderTable(id, rows, cols) {
+    if (!rows?.length) {
+      document.getElementById(id).innerHTML = '<p style="padding:14px;color:var(--muted)">No data</p>';
+      return;
+    }
+    const th = cols.map(c => `<th>${c}</th>`).join('');
+    const trs = rows.map(row => `<tr>${cols.map(c => {
+      const v = row[c];
+      if (v === null || v === undefined) return '<td class="null">null</td>';
+      if (typeof v === 'boolean') return '<td><span class="badge ' + (v ? 'badge-g' : 'badge-r') + '">' + (v ? 'Yes' : 'No') + '</span></td>';
+      const s = String(v);
+      return '<td title="' + s + '">' + (s.length > 36 ? s.slice(0, 34) + '…' : s) + '</td>';
+    }).join('')}</tr>`).join('');
+    document.getElementById(id).innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
+  }
+
+  function unlock(n) { document.getElementById('t' + n).disabled = false; }
+
+  // ── Navigation ──────────────────────────────────────────────────────────────
+  function go(n) {
+    document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === n));
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === n));
+  }
+
+  // ── Connect ─────────────────────────────────────────────────────────────────
+  async function connect() {
+    showAlert('conn-msg', 'info', '⏳ Connecting…');
+    const r = await post('/api/connect', {
+      host:     get('pg-host'),
+      port:     get('pg-port'),
+      db:       get('pg-db'),
+      user:     get('pg-user'),
+      password: get('pg-pass'),
+    });
+    if (r.ok) {
+      showAlert('conn-msg', 'success', '✅ Connected to PostgreSQL!');
+      [1, 2, 3, 4, 5].forEach(unlock);
+      go(1);
+    } else {
+      showAlert('conn-msg', 'error', '❌ ' + r.error);
+    }
+  }
+
+  // ── Upload ──────────────────────────────────────────────────────────────────
+  const dz = document.getElementById('dz');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('over');
+    uploadFile(e.dataTransfer.files[0]);
+  });
+
+  function upload(e) { uploadFile(e.target.files[0]); }
+
+  async function uploadFile(file) {
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+
+    showAlert('upload-msg', 'info', '⏳ Reading file…');
+    document.getElementById('upload-result').style.display = 'block';
+
+    const r = await fetch(`${API}/api/upload`, { method: 'POST', body: fd }).then(x => x.json());
+
+    if (r.error) { showAlert('upload-msg', 'error', '❌ ' + r.error); return; }
+
+    showAlert('upload-msg', 'success', `✅ <strong>${file.name}</strong> — ${r.rows} rows, ${r.columns.length} columns, ${r.nulls} null values`);
+
+    document.getElementById('upload-stats').innerHTML = `
+      <div class="stat"><div class="stat-val">${r.rows.toLocaleString()}</div><div class="stat-lbl">Rows</div></div>
+      <div class="stat"><div class="stat-val">${r.columns.length}</div><div class="stat-lbl">Columns</div></div>
+      <div class="stat"><div class="stat-val" style="color:${r.nulls ? 'var(--amber)' : 'var(--green)'}">${r.nulls}</div><div class="stat-lbl">Nulls</div></div>
+    `;
+
+    renderTable('upload-tbl', r.preview, r.columns);
+  }
+
+  // ── Clean ───────────────────────────────────────────────────────────────────
+  async function clean() {
+    const r = await post('/api/clean', { null_strategy: get('null-strat') });
+    document.getElementById('clean-result').style.display = 'block';
+
+    if (r.error) { showAlert('clean-msg', 'error', '❌ ' + r.error); return; }
+
+    showAlert('clean-msg', 'success', `✅ Cleaned — ${r.rows} rows, ${r.columns.length} columns`);
+    document.getElementById('clean-log').innerHTML = r.log.map(l => `<li>${l}</li>`).join('');
+    renderTable('clean-tbl', r.preview, r.columns);
+
+    cleanedCols = r.columns;
+    populateChips();
+  }
+
+  // ── Load DB ─────────────────────────────────────────────────────────────────
+  async function loadDB() {
+    tableName = get('tbl-name') || 'inventory';
+    const r = await post('/api/load', { table: tableName });
+
+    if (r.error) { showAlert('load-msg', 'error', '❌ ' + r.error); return; }
+
+    showAlert('load-msg', 'success', `✅ Loaded <strong>${r.rows}</strong> rows into table <strong>"${r.table}"</strong> in PostgreSQL`);
+    document.getElementById('load-next').style.display = 'block';
+    populateChips();
+  }
+
+  // ── Query ───────────────────────────────────────────────────────────────────
+  function populateChips() {
+    const t = tableName;
+    const cols = cleanedCols;
+    const cat = cols.find(c => c.includes('category')) || 'category';
+    const qty = cols.find(c => c.includes('quantity') || (c.includes('stock') && !c.includes('value'))) || 'quantity_in_stock';
+
+    const queries = [
+      { label: 'All records',       q: `SELECT * FROM ${t} LIMIT 20` },
+      { label: 'Low stock',         q: `SELECT * FROM ${t} WHERE needs_reorder = true LIMIT 20` },
+      { label: 'Stock by category', q: `SELECT ${cat}, SUM(${qty}) AS total FROM ${t} GROUP BY ${cat} ORDER BY total DESC` },
+      { label: 'Top 10 by value',   q: `SELECT product_name, stock_value FROM ${t} ORDER BY stock_value DESC LIMIT 10` },
+      { label: 'High margin',       q: `SELECT product_name, margin_pct FROM ${t} ORDER BY margin_pct DESC LIMIT 10` },
+      { label: 'By supplier',       q: `SELECT supplier, COUNT(*) AS products FROM ${t} GROUP BY supplier ORDER BY products DESC` },
+    ];
+
+    document.getElementById('chips').innerHTML = queries.map(({ label, q }) =>
+      `<span class="chip" onclick="setQuery(${JSON.stringify(q)})">${label}</span>`
+    ).join('');
+  }
+
+  function setQuery(q) { document.getElementById('sql').value = q; }
+  function clearQuery() {
+    document.getElementById('sql').value = '';
+    document.getElementById('query-result').style.display = 'none';
+  }
+
+  async function runQuery() {
+    const sql = document.getElementById('sql').value.trim();
+    if (!sql) return;
+
+    document.getElementById('query-result').style.display = 'block';
+    showAlert('query-msg', 'info', '⏳ Running…');
+
+    const r = await post('/api/query', { query: sql });
+
+    if (r.error) {
+      showAlert('query-msg', 'error', '❌ ' + r.error);
+      document.getElementById('query-tbl').innerHTML = '';
+      return;
+    }
+
+    showAlert('query-msg', 'success', `✅ ${r.count} row${r.count !== 1 ? 's' : ''} returned`);
+    renderTable('query-tbl', r.rows, r.columns);
+  }
+    
+
+  // init chips with defaults
+  populateChips();
 </script>
+</body>
 </html>
