@@ -13,7 +13,7 @@ state = {'df': None, 'engine': None, 'table': 'inventory'}
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'claudeindex.html')
+    return send_from_directory('.', 'index.html')
 
 
 # ── Connect to PostgreSQL ─────────────────────────────────────────────────────
