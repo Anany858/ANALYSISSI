@@ -1,0 +1,8 @@
+flask
+flask-cors
+pandas
+numpy
+sqlalchemy
+psycopg2-binary
+openpyxl
+gunicorn
