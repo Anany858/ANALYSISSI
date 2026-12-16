@@ -21,7 +21,7 @@ def index():
 @app.route('/api/connect', methods=['POST'])
 def connect():
     b = request.json
-    url = f"postgresql://{b['user']}:{b['password']}@{b['host']}:{b.get('port', 5432)}/{b['db']}?sslmode=require"
+    url = f"postgresql+psycopg://{b['user']}:{b['password']}@{b['host']}:{b.get('port', 5432)}/{b['db']}?sslmode=require"
     try:
         engine = create_engine(url)
         with engine.connect() as conn:
